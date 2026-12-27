@@ -1,0 +1,28 @@
+{
+  "name": "railway-express-tickets",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "db:migrate": "node scripts/migrate.js",
+    "db:migrate:check": "node scripts/migrate.js --check"
+  },
+  "dependencies": {
+    "next": "^16.5.2",
+    "react": "^19.0.0",
+    "better-auth": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.1.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "vitest": "^4.0.0",
+    "@playwright/test": "^1.0.0"
+  }
+}

@@ -1,0 +1,11 @@
+# Local development database (PostgreSQL 19).
+# Credentials are placeholders; use .env for local overrides.
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: railway
+    ports:
+      - "5432:5432"

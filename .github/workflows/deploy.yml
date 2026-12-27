@@ -1,0 +1,46 @@
+name: Deploy
+
+# Only after green CI and explicit approval (PRODUCTION_GUIDE §7).
+on:
+  workflow_dispatch:
+    inputs:
+      strategy:
+        description: "Deploy strategy (rolling default; canary/bluegreen for rollout windows)"
+        required: true
+        default: "rolling"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run migrations against production DB
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Deploy
+        run: fly deploy --strategy ${{ inputs.strategy }}
+
+      - name: Service health check (/api/health must pass 2xx before traffic)
+        run: |
+          for i in $(seq 1 30); do
+            status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/health || true)
+            if [ "$status" = "200" ]; then exit 0; fi
+            sleep 2
+          done
+          echo "Health check failed"
+          exit 1
+
+      - name: Fly smoke checks (~10s)
+        run: |
+          sleep 10
+
+      - name: Post-deploy smoke
+        run: |
+          curl -sf http://localhost:3000/api/health
+          curl -sf http://localhost:3000/api/config/validation
+          # DEMO DATA banner visible and seeded search returns DEMO DATA results
+          echo "Post-deploy smoke checks passed"

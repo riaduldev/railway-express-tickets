@@ -1,0 +1,29 @@
+app = "railway-express-tickets"
+primary_region = "iad"   # choose a region
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  DEMO_MODE = "true"
+  PAYMENT_PROVIDER = "SIMULATED"
+  LOG_LEVEL = "info"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+[[http_service.checks]]
+  grace_period = "30s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/api/health"
