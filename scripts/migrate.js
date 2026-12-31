@@ -2,10 +2,12 @@
 // Minimal migration runner for plain numbered SQL files in db/migrations/.
 // - `npm run db:migrate` applies each file in order via psql (requires psql on PATH and DATABASE_URL set).
 // - `npm run db:migrate:check` verifies every file in db/migrations has been applied (schema_migrations table).
-const { execFileSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dir = path.join(__dirname, '..', 'db', 'migrations');
 const checkOnly = process.argv.includes('--check');
 
