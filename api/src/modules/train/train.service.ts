@@ -1,5 +1,5 @@
 
-import { Train, trainCollection } from "./train.model";
+import { Train, trainCollection } from "./train.model.js";
 
 
 const loadAllTrains = async ():Promise<Train[]> => {

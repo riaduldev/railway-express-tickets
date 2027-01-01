@@ -1,9 +1,11 @@
 # Dependencies
 node_modules/
 
-# Next.js build output
+# Build output
 .next/
 out/
+dist/
+*.tsbuildinfo
 
 # Environment files (keep .env.example)
 .env

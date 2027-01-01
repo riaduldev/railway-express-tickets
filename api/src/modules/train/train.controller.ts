@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import trainService from "./train.service";
+import trainService from "./train.service.js";
 
 
  const getAllTrains = async (req: Request, res: Response) => {

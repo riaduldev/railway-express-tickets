@@ -1,8 +1,18 @@
 import { MongoClient } from 'mongodb';
-import 'dotenv/config' 
+import dotenv from 'dotenv';
+
+// Load .env from the current working directory or the parent (repo root).
+dotenv.config();
+dotenv.config({ path: '../.env' });
 
 
-const client = new MongoClient(`mongodb://${process.env.DB_USER}:${process.env.DB_PASS}@ac-2cxpoee-shard-00-00.ey9ljrw.mongodb.net:27017,ac-2cxpoee-shard-00-01.ey9ljrw.mongodb.net:27017,ac-2cxpoee-shard-00-02.ey9ljrw.mongodb.net:27017/?ssl=true&replicaSet=atlas-bljlko-shard-0&authSource=admin`);
+// Connection URI is supplied via .env / secret store; never hardcoded in source.
+const mongoUri = process.env.DATABASE_URL;
+if (!mongoUri) {
+  throw new Error('DATABASE_URL is not set (MongoDB connection URI required)');
+}
+
+const client = new MongoClient(mongoUri);
 
 export async function connectToMongoDB() {
   try {

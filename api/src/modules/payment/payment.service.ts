@@ -1,4 +1,4 @@
-import { paymentCollection } from "./payment.model";
+import { paymentCollection } from "./payment.model.js";
 
 const loadAllPayment = async() => {
     const cursor = paymentCollection.find();

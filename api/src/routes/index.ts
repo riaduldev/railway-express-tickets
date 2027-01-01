@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { trainRouter } from "../modules/train/train.routes";
-import { availabilityRouter } from "../modules/availability/availability.routes";
-import { paymentRouter } from "../modules/payment/payment.routes";
+import { trainRouter } from "../modules/train/train.routes.js";
+import { availabilityRouter } from "../modules/availability/availability.routes.js";
+import { paymentRouter } from "../modules/payment/payment.routes.js";
 
 
 

@@ -3,15 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch api/src/server.ts",
+    "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/api/src/server.js",
+    "start": "node dist/server.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "db:migrate": "node scripts/migrate.js",
-    "db:migrate:check": "node scripts/migrate.js --check"
+    "db:migrate": "node ../scripts/migrate.js",
+    "db:migrate:check": "node ../scripts/migrate.js --check"
   },
   "dependencies": {
     "better-auth": "^1.0.0",

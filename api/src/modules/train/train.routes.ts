@@ -1,5 +1,5 @@
 import { Request, Response, Router } from "express";
-import trainController from "./train.controller";
+import trainController from "./train.controller.js";
 
 
 export const trainRouter = Router();
