@@ -1,0 +1,28 @@
+{
+  "name": "web",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "npm run build -w apps/web",
+    "dev": "npm run dev -w apps/web",
+    "lint": "npm run lint -w apps/web",
+    "format": "npm run format -w apps/web",
+    "typecheck": "npm run typecheck -w apps/web"
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "*",
+    "@workspace/typescript-config": "*",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "turbo": "^2.11.17",
+    "typescript": "^5"
+  },
+  "packageManager": "npm@11.21.1",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
