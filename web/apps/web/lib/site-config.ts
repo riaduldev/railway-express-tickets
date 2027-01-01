@@ -34,9 +34,10 @@ export const SITE_CONFIG = {
   brand: { name: "RailLine", href: "/" },
   demoNotice: "DEMO DATA · Fictional simulation — not an official railway service.",
   navLinks: [
-    { label: "Home", href: "/", active: true },
-    { label: "Trains", href: "/trains" },
-    { label: "My Bookings", href: "/bookings" },
+    { label: "Search Trains", href: "/trains" },
+    { label: "Popular Routes", href: "/routes" },
+    { label: "How it Works", href: "/how-it-works" },
+    { label: "Help", href: "/help" },
   ] satisfies NavLink[],
   actions: [
     { label: "Log in", href: "/login", variant: "outline" },

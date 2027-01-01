@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, TrainFront, X } from "lucide-react";
 import type { HeaderAction, NavLink } from "@/lib/site-config";
 
@@ -21,6 +22,10 @@ function actionClasses(variant: HeaderAction["variant"]) {
 
 export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -59,13 +64,13 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
             <Link
               key={link.href}
               href={link.href}
-              aria-current={link.active ? "page" : undefined}
+              aria-current={isActive(link.href) ? "page" : undefined}
               className={`relative flex items-center border-l border-white/10 px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-400 ${
-                link.active ? "bg-white/[0.04] text-white" : "text-neutral-300 hover:bg-white/[0.03] hover:text-white"
+                isActive(link.href) ? "bg-white/[0.04] text-white" : "text-neutral-300 hover:bg-white/[0.03] hover:text-white"
               }`}
             >
               {link.label}
-              {link.active ? (
+              {isActive(link.href) ? (
                 <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-400" />
               ) : null}
             </Link>
@@ -99,10 +104,10 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  aria-current={link.active ? "page" : undefined}
+                  aria-current={isActive(link.href) ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={`block rounded-sm px-3 py-3 text-sm font-medium ${
-                    link.active ? "bg-white/[0.06] text-emerald-300" : "text-neutral-200 hover:bg-white/5"
+                    isActive(link.href) ? "bg-white/[0.06] text-emerald-300" : "text-neutral-200 hover:bg-white/5"
                   }`}
                 >
                   {link.label}
