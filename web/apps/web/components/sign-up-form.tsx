@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail, TrainFront, User } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
@@ -9,6 +10,7 @@ import { AuthField } from "@/components/auth-field";
 import { GoogleButton } from "@/components/google-button";
 import { PasswordStrengthIndicator } from "@/components/password-strength";
 import { ProfileImageUpload } from "@/components/profile-image-upload";
+import { authClient } from "@/lib/auth.client";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -46,6 +48,8 @@ function validatePassword(password: string): string | undefined {
 }
 
 export function SignUpForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const reduceMotion = useReducedMotion();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -54,9 +58,17 @@ export function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<"idle" | "submitting" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [notice, setNotice] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
+
+  useEffect(() => {
+    const err = searchParams.get("error");
+    if (err) {
+      setNotice("Google sign-up is not configured or was cancelled. Please use email and password, or ask the administrator to configure Google OAuth.");
+    }
+  }, [searchParams]);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -86,7 +98,7 @@ export function SignUpForm() {
     return next;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next = validate();
     setErrors(next);
@@ -95,15 +107,49 @@ export function SignUpForm() {
     }
     setStatus("submitting");
     setNotice(null);
-    // Simulated request — real registration wiring is out of scope for this task.
-    setTimeout(() => {
-      setStatus("done");
-      setNotice("Registration is not wired up in this task (UI only).");
-    }, 1200);
+    try {
+      const { error } = await authClient.signUp.email({
+        name: fullName.trim(),
+        email: email.trim(),
+        password,
+        // Store uploaded image URL in Better Auth's built-in user.image field.
+        ...(imageUrl ? { image: imageUrl } : {}),
+        callbackURL: "/dashboard",
+      });
+      if (error) {
+        setStatus("idle");
+        setNotice(error.message || "Registration failed. Please try again.");
+        return;
+      }
+      setStatus("success");
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setStatus("idle");
+      setNotice("Registration failed. Please try again.");
+    }
   };
 
-  const handleGoogleClick = () => {
-    setNotice("Google sign-up is not available in this task (UI only).");
+  const handleGoogleClick = async () => {
+    setNotice(null);
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+        errorCallbackURL: "/register?error=google",
+        // No role is sent; server assigns default passenger role.
+      });
+      if (result?.error) {
+        const msg = result.error.message || "";
+        if (/provider|google|configur/i.test(msg)) {
+          setNotice("Google sign-up is not configured yet. Please use email and password, or contact the administrator.");
+        } else {
+          setNotice(msg || "Google sign-up failed. Please try again.");
+        }
+      }
+    } catch {
+      setNotice("Google sign-up is not available right now. Please try again later.");
+    }
   };
 
   const passwordToggle = (visible: boolean, toggle: () => void) => (
@@ -153,7 +199,7 @@ export function SignUpForm() {
             />
           </motion.div>
           <motion.div variants={itemVariants}>
-            <ProfileImageUpload value={imageUrl} onChange={setImageUrl} />
+            <ProfileImageUpload value={imageUrl} onChange={setImageUrl} onUploadingChange={setImageUploading} />
           </motion.div>
           <motion.div variants={itemVariants}>
             <AuthField
@@ -204,7 +250,7 @@ export function SignUpForm() {
           <motion.div variants={itemVariants}>
             <Button
               type="submit"
-              disabled={status === "submitting"}
+              disabled={status === "submitting" || status === "success" || imageUploading}
               className="w-full justify-center gap-2 rounded-md bg-[#0d6b50] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0f8061] disabled:opacity-60"
             >
               {status === "submitting" ? (
@@ -212,6 +258,8 @@ export function SignUpForm() {
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                   Creating account…
                 </>
+              ) : status === "success" ? (
+                "Account created"
               ) : (
                 "Create Account"
               )}
@@ -227,7 +275,7 @@ export function SignUpForm() {
 
         <div className="space-y-4">
           <motion.div variants={itemVariants}>
-            <GoogleButton onClick={handleGoogleClick} disabled={status === "submitting"} />
+            <GoogleButton onClick={handleGoogleClick} disabled={status === "submitting" || status === "success" || imageUploading} />
           </motion.div>
           <motion.p variants={itemVariants} className="text-center text-sm text-neutral-400">
             Already have an account?{" "}
@@ -244,9 +292,9 @@ export function SignUpForm() {
           <motion.div
             variants={itemVariants}
             role="status"
-            className="mt-6 flex items-start gap-2.5 rounded-md border border-emerald-400/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-100/90"
+            className="mt-6 flex items-start gap-2.5 rounded-md border border-red-400/20 bg-red-500/[0.06] px-4 py-3 text-sm text-red-100/90"
           >
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-400" aria-hidden="true" />
             <span>{notice}</span>
           </motion.div>
         ) : null}
@@ -254,3 +302,5 @@ export function SignUpForm() {
     </div>
   );
 }
+
+

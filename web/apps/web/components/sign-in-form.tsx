@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail, TrainFront } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
@@ -8,6 +9,7 @@ import Link from "next/link";
 import { AuthField } from "@/components/auth-field";
 import { RememberMe } from "@/components/remember-me";
 import { GoogleButton } from "@/components/google-button";
+import { authClient } from "@/lib/auth.client";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -24,14 +26,25 @@ type FormErrors = { email?: string; password?: string };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function SignInForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const reduceMotion = useReducedMotion();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<"idle" | "submitting" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const err = searchParams.get("error");
+    if (err === "google" || err === "OAuthAccountNotLinked" || err === "access_denied") {
+      setNotice("Google sign-in is not configured or was cancelled. Please use email and password, or ask the administrator to configure Google OAuth.");
+    } else if (err) {
+      setNotice("Sign-in could not be completed. Please try again.");
+    }
+  }, [searchParams]);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -42,13 +55,11 @@ export function SignInForm() {
     }
     if (!password) {
       next.password = "Password is required.";
-    } else if (password.length < 8) {
-      next.password = "Password must be at least 8 characters.";
     }
     return next;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next = validate();
     setErrors(next);
@@ -57,15 +68,46 @@ export function SignInForm() {
     }
     setStatus("submitting");
     setNotice(null);
-    // Simulated request — real authentication wiring is out of scope for this task.
-    setTimeout(() => {
-      setStatus("done");
-      setNotice("Sign-in is not wired up in this task (UI only).");
-    }, 1200);
+    try {
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        rememberMe,
+        callbackURL: "/dashboard",
+      });
+      if (error) {
+        setStatus("idle");
+        setNotice(error.message || "Sign-in failed. Please check your details and try again.");
+        return;
+      }
+      setStatus("success");
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setStatus("idle");
+      setNotice("Sign-in failed. Please try again.");
+    }
   };
 
-  const handleGoogleClick = () => {
-    setNotice("Google sign-in is not available in this task (UI only).");
+  const handleGoogleClick = async () => {
+    setNotice(null);
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+        errorCallbackURL: "/login?error=google",
+      });
+      if (result?.error) {
+        const msg = result.error.message || "";
+        if (/provider|google|configur/i.test(msg)) {
+          setNotice("Google sign-in is not configured yet. Please use email and password, or contact the administrator.");
+        } else {
+          setNotice(msg || "Google sign-in failed. Please try again.");
+        }
+      }
+    } catch {
+      setNotice("Google sign-in is not available right now. Please try again later.");
+    }
   };
 
   const passwordToggle = (
@@ -140,7 +182,7 @@ export function SignInForm() {
           <motion.div variants={itemVariants}>
             <Button
               type="submit"
-              disabled={status === "submitting"}
+              disabled={status === "submitting" || status === "success"}
               className="w-full justify-center gap-2 rounded-md bg-[#0d6b50] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0f8061] disabled:opacity-60"
             >
               {status === "submitting" ? (
@@ -148,6 +190,8 @@ export function SignInForm() {
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                   Signing in…
                 </>
+              ) : status === "success" ? (
+                "Signed in"
               ) : (
                 "Sign In"
               )}
@@ -180,9 +224,9 @@ export function SignInForm() {
           <motion.div
             variants={itemVariants}
             role="status"
-            className="mt-6 flex items-start gap-2.5 rounded-md border border-emerald-400/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-100/90"
+            className="mt-6 flex items-start gap-2.5 rounded-md border border-red-400/20 bg-red-500/[0.06] px-4 py-3 text-sm text-red-100/90"
           >
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-400" aria-hidden="true" />
             <span>{notice}</span>
           </motion.div>
         ) : null}

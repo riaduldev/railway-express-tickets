@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
@@ -6,9 +6,10 @@ import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
 interface ProfileImageUploadProps {
   value?: string | null;
   onChange?: (url: string | null) => void;
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
-export function ProfileImageUpload({ value, onChange }: ProfileImageUploadProps) {
+export function ProfileImageUpload({ value, onChange, onUploadingChange }: ProfileImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export function ProfileImageUpload({ value, onChange }: ProfileImageUploadProps)
     }
 
     setUploading(true);
+    onUploadingChange?.(true);
     setError(null);
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -48,11 +50,13 @@ export function ProfileImageUpload({ value, onChange }: ProfileImageUploadProps)
       setError(err instanceof Error ? err.message : "Image upload failed.");
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   };
 
   return (
     <div className="space-y-2">
+      <p className="text-sm font-medium text-neutral-200">Profile image (optional)</p>
       {value ? (
         <div className="flex items-center gap-4">
           <div className="relative size-16 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
@@ -63,7 +67,8 @@ export function ProfileImageUpload({ value, onChange }: ProfileImageUploadProps)
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-white/20 bg-transparent px-4 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+              disabled={uploading}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-white/20 bg-transparent px-4 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:opacity-60"
             >
               <RefreshCw className="size-4" aria-hidden="true" />
               Change
@@ -71,7 +76,8 @@ export function ProfileImageUpload({ value, onChange }: ProfileImageUploadProps)
             <button
               type="button"
               onClick={() => onChange?.(null)}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-white/20 bg-transparent px-4 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+              disabled={uploading}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-white/20 bg-transparent px-4 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:opacity-60"
             >
               <Trash2 className="size-4" aria-hidden="true" />
               Remove
@@ -82,14 +88,15 @@ export function ProfileImageUpload({ value, onChange }: ProfileImageUploadProps)
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-white/20 bg-transparent px-4 py-3 text-sm font-medium text-neutral-300 transition-colors hover:border-emerald-400/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          disabled={uploading}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-white/20 bg-transparent px-4 py-3 text-sm font-medium text-neutral-300 transition-colors hover:border-emerald-400/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:opacity-60"
         >
           <ImagePlus className="size-4" aria-hidden="true" />
-          Upload image
+          {uploading ? "Uploading…" : "Upload image"}
         </button>
       )}
       <input ref={inputRef} type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
-      {uploading ? <p className="text-xs text-neutral-500">Uploading…</p> : null}
+      {uploading ? <p className="text-xs text-neutral-500">Uploading image…</p> : null}
       {error ? (
         <p role="alert" className="text-xs text-red-400">
           {error}

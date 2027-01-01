@@ -1,18 +1,20 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, TrainFront, X } from "lucide-react";
-import type { HeaderAction, NavLink } from "@/lib/site-config";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Menu, TrainFront, User, X } from "lucide-react";
+import type { NavLink } from "@/lib/site-config";
+import { authClient, useSession } from "@/lib/auth.client";
+import { dashboardPathForRole, getUserRole } from "@/lib/auth-roles";
 
 interface SiteHeaderProps {
   brand: { name: string; href: string };
   links: readonly NavLink[];
-  actions: readonly HeaderAction[];
+  actions: readonly { label: string; href: string; variant?: "outline" | "primary" }[];
 }
 
-function actionClasses(variant: HeaderAction["variant"]) {
+function actionClasses(variant: "outline" | "primary" | undefined) {
   const base =
     "inline-flex h-9 items-center justify-center rounded-sm px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
   return variant === "primary"
@@ -20,21 +22,55 @@ function actionClasses(variant: HeaderAction["variant"]) {
     : `${base} border border-white/25 text-white hover:bg-white/10`;
 }
 
+function roleLabel(role: string) {
+  return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
 export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !profileOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setProfileOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+  }, [menuOpen, profileOpen]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [profileOpen]);
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    setProfileOpen(false);
+    setMenuOpen(false);
+    router.push("/");
+    router.refresh();
+  };
+
+  const user = session?.user;
+  const role = getUserRole(user);
+  const dashboardHref = dashboardPathForRole(role);
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0a0a]">
@@ -78,11 +114,71 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          {actions.map((action) => (
-            <Link key={action.label} href={action.href} className={actionClasses(action.variant)}>
-              {action.label}
-            </Link>
-          ))}
+          {!isPending && user ? (
+            <div className="relative" ref={profileRef}>
+              <button
+                type="button"
+                onClick={() => setProfileOpen((open) => !open)}
+                aria-haspopup="menu"
+                aria-expanded={profileOpen}
+                aria-label="Open user menu"
+                className="flex items-center gap-2 rounded-sm border border-white/15 px-2 py-1.5 text-sm text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+              >
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={user.image} alt="" className="size-7 rounded-full object-cover" />
+                ) : (
+                  <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                    <User className="size-4" aria-hidden="true" />
+                  </span>
+                )}
+                <span className="max-w-[10rem] truncate">{user.name || "Account"}</span>
+              </button>
+
+              {profileOpen ? (
+                <div
+                  role="menu"
+                  aria-label="User menu"
+                  className="absolute right-0 top-full mt-2 w-72 rounded-md border border-white/10 bg-[#121212] p-2 shadow-xl"
+                >
+                  <div className="border-b border-white/10 px-3 py-3">
+                    <p className="truncate text-sm font-medium text-white">{user.name || "Account"}</p>
+                    <p className="truncate text-xs text-neutral-400">{user.email}</p>
+                    <p className="mt-2 inline-flex rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 ring-1 ring-emerald-400/20">
+                      {roleLabel(role)}
+                    </p>
+                  </div>
+                  <div className="py-1">
+                    <Link
+                      role="menuitem"
+                      href={dashboardHref}
+                      onClick={() => setProfileOpen(false)}
+                      className="block rounded-sm px-3 py-2 text-sm text-neutral-200 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                    >
+                      Dashboard
+                    </Link>
+                  </div>
+                  <div className="border-t border-white/10 pt-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleSignOut}
+                      className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-neutral-200 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                    >
+                      <LogOut className="size-4" aria-hidden="true" />
+                      Sign out
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : !isPending ? (
+            actions.map((action) => (
+              <Link key={action.label} href={action.href} className={actionClasses(action.variant)}>
+                {action.label}
+              </Link>
+            ))
+          ) : null}
         </div>
 
         <button
@@ -115,17 +211,54 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2 border-t border-white/10 pt-3">
-            {actions.map((action) => (
-              <Link
-                key={action.label}
-                href={action.href}
-                onClick={() => setMenuOpen(false)}
-                className={`${actionClasses(action.variant)} flex-1`}
-              >
-                {action.label}
-              </Link>
-            ))}
+          <div className="mt-3 border-t border-white/10 pt-3">
+            {!isPending && user ? (
+              <div className="space-y-2">
+                <div className="flex items-center gap-3 px-3 py-2">
+                  {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={user.image} alt="" className="size-9 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex size-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                      <User className="size-4" aria-hidden="true" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-white">{user.name || "Account"}</p>
+                    <p className="truncate text-xs text-neutral-400">{user.email}</p>
+                    <p className="text-[11px] text-emerald-300">{roleLabel(role)}</p>
+                  </div>
+                </div>
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-sm px-3 py-2 text-sm text-neutral-200 hover:bg-white/5"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="flex w-full items-center gap-2 rounded-sm px-3 py-2 text-left text-sm text-neutral-200 hover:bg-white/5"
+                >
+                  <LogOut className="size-4" aria-hidden="true" />
+                  Sign out
+                </button>
+              </div>
+            ) : !isPending ? (
+              <div className="flex gap-2">
+                {actions.map((action) => (
+                  <Link
+                    key={action.label}
+                    href={action.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`${actionClasses(action.variant)} flex-1`}
+                  >
+                    {action.label}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
