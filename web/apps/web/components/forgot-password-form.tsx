@@ -7,6 +7,7 @@ import { Button } from "@workspace/ui/components/button";
 import Link from "next/link";
 import { AuthField } from "@/components/auth-field";
 import { authClient } from "@/lib/auth.client";
+import { useToast } from "@/components/toast-provider";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -22,6 +23,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ForgotPasswordForm() {
   const reduceMotion = useReducedMotion();
+  const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
@@ -48,19 +50,23 @@ export function ForgotPasswordForm() {
       });
       if (apiError) {
         setStatus("idle");
-        setNotice(
+        const msg =
           apiError.message ||
-            "Password reset is not available right now. Please contact support.",
-        );
+          "Password reset is not available right now. Please contact support.";
+        setNotice(msg);
+        toast.error(msg);
         return;
       }
       setStatus("success");
-      setNotice(
-        "If an account exists for this email, a reset link will be sent. (Email delivery must be configured on the server.)",
-      );
+      const msg =
+        "If an account exists for this email, a reset link will be sent. (Email delivery must be configured on the server.)";
+      setNotice(msg);
+      toast.success("Password reset request submitted.");
     } catch {
       setStatus("idle");
-      setNotice("Password reset is not available right now. Please contact support.");
+      const msg = "Password reset is not available right now. Please contact support.";
+      setNotice(msg);
+      toast.error(msg);
     }
   };
 

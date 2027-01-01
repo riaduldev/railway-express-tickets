@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
+import { useToast } from "@/components/toast-provider";
 
 interface ProfileImageUploadProps {
   value?: string | null;
@@ -11,6 +12,7 @@ interface ProfileImageUploadProps {
 
 export function ProfileImageUpload({ value, onChange, onUploadingChange }: ProfileImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,7 +24,9 @@ export function ProfileImageUpload({ value, onChange, onUploadingChange }: Profi
       return;
     }
     if (!file.type.startsWith("image/")) {
-      setError("Please choose an image file.");
+      const msg = "Please choose an image file.";
+      setError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -46,8 +50,11 @@ export function ProfileImageUpload({ value, onChange, onUploadingChange }: Profi
         throw new Error(json?.error ?? "Image upload failed.");
       }
       onChange?.(json.url);
+      toast.success("Image uploaded successfully.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Image upload failed.");
+      const msg = err instanceof Error ? err.message : "Image upload failed.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setUploading(false);
       onUploadingChange?.(false);

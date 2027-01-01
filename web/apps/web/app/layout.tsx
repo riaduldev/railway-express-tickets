@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 
 import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { ToastProvider } from "@/components/toast-provider"
 import { DemoDataBanner } from "@/components/demo-data-banner"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -37,18 +38,20 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning>
         <ThemeProvider>
-          <div className="flex min-h-svh flex-col bg-[#0b0b0b] text-neutral-100">
-            <DemoDataBanner message={SITE_CONFIG.demoNotice} />
-            <SiteHeader
-              brand={SITE_CONFIG.brand}
-              links={SITE_CONFIG.navLinks}
-              actions={SITE_CONFIG.actions}
-            />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
+          <ToastProvider>
+            <div className="flex min-h-svh flex-col bg-[#0b0b0b] text-neutral-100">
+              <DemoDataBanner message={SITE_CONFIG.demoNotice} />
+              <SiteHeader
+                brand={SITE_CONFIG.brand}
+                links={SITE_CONFIG.navLinks}
+                actions={SITE_CONFIG.actions}
+              />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <SiteFooter />
+            </div>
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

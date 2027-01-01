@@ -10,6 +10,7 @@ import { AuthField } from "@/components/auth-field";
 import { RememberMe } from "@/components/remember-me";
 import { GoogleButton } from "@/components/google-button";
 import { authClient } from "@/lib/auth.client";
+import { useToast } from "@/components/toast-provider";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -29,6 +30,7 @@ export function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reduceMotion = useReducedMotion();
+  const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -40,11 +42,14 @@ export function SignInForm() {
   useEffect(() => {
     const err = searchParams.get("error");
     if (err === "google" || err === "OAuthAccountNotLinked" || err === "access_denied") {
-      setNotice("Google sign-in is not configured or was cancelled. Please use email and password, or ask the administrator to configure Google OAuth.");
+      const msg = "Google sign-in is not configured or was cancelled. Please use email and password, or ask the administrator to configure Google OAuth.";
+      setNotice(msg);
+      toast.error(msg);
     } else if (err) {
       setNotice("Sign-in could not be completed. Please try again.");
+      toast.error("Sign-in could not be completed. Please try again.");
     }
-  }, [searchParams]);
+  }, [searchParams, toast]);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -77,15 +82,20 @@ export function SignInForm() {
       });
       if (error) {
         setStatus("idle");
-        setNotice(error.message || "Sign-in failed. Please check your details and try again.");
+        const msg = error.message || "Sign-in failed. Please check your details and try again.";
+        setNotice(msg);
+        toast.error(msg);
         return;
       }
       setStatus("success");
+      toast.success("Signed in successfully.");
       router.push("/dashboard");
       router.refresh();
     } catch {
       setStatus("idle");
-      setNotice("Sign-in failed. Please try again.");
+      const msg = "Sign-in failed. Please try again.";
+      setNotice(msg);
+      toast.error(msg);
     }
   };
 
@@ -100,13 +110,19 @@ export function SignInForm() {
       if (result?.error) {
         const msg = result.error.message || "";
         if (/provider|google|configur/i.test(msg)) {
-          setNotice("Google sign-in is not configured yet. Please use email and password, or contact the administrator.");
+          const m = "Google sign-in is not configured yet. Please use email and password, or contact the administrator.";
+          setNotice(m);
+          toast.error(m);
         } else {
-          setNotice(msg || "Google sign-in failed. Please try again.");
+          const m = msg || "Google sign-in failed. Please try again.";
+          setNotice(m);
+          toast.error(m);
         }
       }
     } catch {
-      setNotice("Google sign-in is not available right now. Please try again later.");
+      const m = "Google sign-in is not available right now. Please try again later.";
+      setNotice(m);
+      toast.error(m);
     }
   };
 

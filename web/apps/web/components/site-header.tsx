@@ -7,6 +7,7 @@ import { LogOut, Menu, TrainFront, User, X } from "lucide-react";
 import type { NavLink } from "@/lib/site-config";
 import { authClient, useSession } from "@/lib/auth.client";
 import { dashboardPathForRole, getUserRole } from "@/lib/auth-roles";
+import { useToast } from "@/components/toast-provider";
 
 interface SiteHeaderProps {
   brand: { name: string; href: string };
@@ -33,6 +34,7 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = useSession();
+  const { toast } = useToast();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -61,9 +63,14 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
   }, [profileOpen]);
 
   const handleSignOut = async () => {
-    await authClient.signOut();
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.error(error.message || "Could not sign out. Please try again.");
+      return;
+    }
     setProfileOpen(false);
     setMenuOpen(false);
+    toast.success("Signed out successfully.");
     router.push("/");
     router.refresh();
   };
@@ -157,6 +164,14 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
                     >
                       Dashboard
                     </Link>
+                    <Link
+                      role="menuitem"
+                      href="/dashboard/profile"
+                      onClick={() => setProfileOpen(false)}
+                      className="block rounded-sm px-3 py-2 text-sm text-neutral-200 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+                    >
+                      Profile
+                    </Link>
                   </div>
                   <div className="border-t border-white/10 pt-1">
                     <button
@@ -235,6 +250,13 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
                   className="block rounded-sm px-3 py-2 text-sm text-neutral-200 hover:bg-white/5"
                 >
                   Dashboard
+                </Link>
+                <Link
+                  href="/dashboard/profile"
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-sm px-3 py-2 text-sm text-neutral-200 hover:bg-white/5"
+                >
+                  Profile
                 </Link>
                 <button
                   type="button"

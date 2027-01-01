@@ -11,6 +11,7 @@ import { GoogleButton } from "@/components/google-button";
 import { PasswordStrengthIndicator } from "@/components/password-strength";
 import { ProfileImageUpload } from "@/components/profile-image-upload";
 import { authClient } from "@/lib/auth.client";
+import { useToast } from "@/components/toast-provider";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -51,6 +52,7 @@ export function SignUpForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const reduceMotion = useReducedMotion();
+  const { toast } = useToast();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -66,9 +68,11 @@ export function SignUpForm() {
   useEffect(() => {
     const err = searchParams.get("error");
     if (err) {
-      setNotice("Google sign-up is not configured or was cancelled. Please use email and password, or ask the administrator to configure Google OAuth.");
+      const msg = "Google sign-up is not configured or was cancelled. Please use email and password, or ask the administrator to configure Google OAuth.";
+      setNotice(msg);
+      toast.error(msg);
     }
-  }, [searchParams]);
+  }, [searchParams, toast]);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -118,15 +122,20 @@ export function SignUpForm() {
       });
       if (error) {
         setStatus("idle");
-        setNotice(error.message || "Registration failed. Please try again.");
+        const msg = error.message || "Registration failed. Please try again.";
+        setNotice(msg);
+        toast.error(msg);
         return;
       }
       setStatus("success");
+      toast.success("Account created successfully.");
       router.push("/dashboard");
       router.refresh();
     } catch {
       setStatus("idle");
-      setNotice("Registration failed. Please try again.");
+      const msg = "Registration failed. Please try again.";
+      setNotice(msg);
+      toast.error(msg);
     }
   };
 
@@ -142,13 +151,19 @@ export function SignUpForm() {
       if (result?.error) {
         const msg = result.error.message || "";
         if (/provider|google|configur/i.test(msg)) {
-          setNotice("Google sign-up is not configured yet. Please use email and password, or contact the administrator.");
+          const m = "Google sign-up is not configured yet. Please use email and password, or contact the administrator.";
+          setNotice(m);
+          toast.error(m);
         } else {
-          setNotice(msg || "Google sign-up failed. Please try again.");
+          const m = msg || "Google sign-up failed. Please try again.";
+          setNotice(m);
+          toast.error(m);
         }
       }
     } catch {
-      setNotice("Google sign-up is not available right now. Please try again later.");
+      const m = "Google sign-up is not available right now. Please try again later.";
+      setNotice(m);
+      toast.error(m);
     }
   };
 
@@ -302,5 +317,6 @@ export function SignUpForm() {
     </div>
   );
 }
+
 
 
