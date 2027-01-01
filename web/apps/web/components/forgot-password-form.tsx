@@ -46,25 +46,24 @@ export function ForgotPasswordForm() {
     try {
       const { error: apiError } = await authClient.requestPasswordReset({
         email: trimmed,
-        redirectTo: "/login",
+        redirectTo: "/reset-password",
       });
       if (apiError) {
         setStatus("idle");
-        const msg =
-          apiError.message ||
-          "Password reset is not available right now. Please contact support.";
+        // Keep message generic to avoid leaking account/config details.
+        const msg = "Could not send a reset link right now. Please try again later.";
         setNotice(msg);
         toast.error(msg);
         return;
       }
       setStatus("success");
       const msg =
-        "If an account exists for this email, a reset link will be sent. (Email delivery must be configured on the server.)";
+        "If an account exists for this email, a password reset link has been sent.";
       setNotice(msg);
-      toast.success("Password reset request submitted.");
+      toast.success("If an account exists, a reset link has been sent.");
     } catch {
       setStatus("idle");
-      const msg = "Password reset is not available right now. Please contact support.";
+      const msg = "Could not send a reset link right now. Please try again later.";
       setNotice(msg);
       toast.error(msg);
     }
