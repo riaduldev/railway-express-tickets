@@ -1,4 +1,6 @@
+import { BookingCtaSection } from "@/components/booking-cta-section";
 import { BookingPromises } from "@/components/booking-promises";
+import { FaqSection } from "@/components/faq-section";
 import { Hero } from "@/components/hero";
 import { KamalapurDepartures } from "@/components/kamalapur-departures";
 import { PaymentMethodsSection } from "@/components/payment-methods-section";
@@ -15,6 +17,8 @@ export default function HomePage() {
       <PopularRoutesSection routes={POPULAR_ROUTES} />
       <KamalapurDepartures departures={SAMPLE_DEPARTURES} tips={BOARDING_TIPS} />
       <PaymentMethodsSection />
+      <FaqSection />
+      <BookingCtaSection />
     </>
   );
 }
