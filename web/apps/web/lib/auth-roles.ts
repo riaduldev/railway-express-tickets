@@ -47,19 +47,84 @@ export interface DashboardNavLink {
   label: string
 }
 
+export interface DashboardNavSection {
+  label: string
+  links: DashboardNavLink[]
+}
+
 /**
  * Links shown in the dashboard nav for a given role.
- * Admins also get the user role management page.
+ * Common links (Help & Support) are appended for every role.
+ * Links are grouped so related items sit together.
+ * Role Management is strictly admin-only.
  */
-export function getDashboardLinks(role: UserRole): DashboardNavLink[] {
-  const links: DashboardNavLink[] = [
-    {
-      href: dashboardPathForRole(role),
-      label: `${role.charAt(0).toUpperCase()}${role.slice(1)} Dashboard`,
-    },
-  ]
-  if (role === "admin") {
-    links.push({ href: "/dashboard/admin/users/role", label: "Users & Roles" })
+export function getDashboardLinks(role: UserRole): DashboardNavSection[] {
+  const sections: DashboardNavSection[] = []
+  const addSection = (label: string, links: DashboardNavLink[]) => {
+    if (links.length > 0) {
+      sections.push({ label, links })
+    }
   }
-  return links
+
+  const overviewLink: DashboardNavLink = {
+    href: dashboardPathForRole(role),
+    label: "Overview",
+  }
+
+  switch (role) {
+    case "passenger":
+      addSection("Dashboard", [overviewLink])
+      addSection("Travel & Bookings", [
+        { href: "/trains", label: "Find Trains" },
+        { href: "/dashboard/passenger/bookings", label: "My Bookings" },
+        { href: "/dashboard/passenger/history", label: "Booking History" },
+        { href: "/dashboard/passenger/payments", label: "Payment History" },
+      ])
+      addSection("Account", [
+        { href: "/dashboard/profile", label: "My Profile" },
+        { href: "/dashboard/settings", label: "Settings" },
+      ])
+      break
+    case "operator":
+      addSection("Dashboard", [overviewLink])
+      addSection("Operations", [
+        { href: "/dashboard/operator/trains", label: "Manage Trains" },
+        { href: "/dashboard/operator/schedules", label: "Manage Schedules" },
+        { href: "/dashboard/operator/bookings", label: "Manage Bookings" },
+        {
+          href: "/dashboard/operator/passengers",
+          label: "Passenger Management",
+        },
+      ])
+      addSection("Account", [
+        { href: "/dashboard/profile", label: "My Profile" },
+        { href: "/dashboard/settings", label: "Settings" },
+      ])
+      break
+    case "admin":
+      addSection("Dashboard", [overviewLink])
+      addSection("Users & Access", [
+        { href: "/dashboard/admin/users", label: "Manage Users" },
+        { href: "/dashboard/admin/users/role", label: "Role Management" },
+      ])
+      addSection("Rail Operations", [
+        { href: "/dashboard/admin/trains", label: "Manage Trains" },
+        { href: "/dashboard/admin/routes", label: "Manage Routes" },
+        { href: "/dashboard/admin/stations", label: "Manage Stations" },
+        { href: "/dashboard/admin/schedules", label: "Manage Schedules" },
+      ])
+      addSection("Bookings & Finance", [
+        { href: "/dashboard/admin/bookings", label: "Manage Bookings" },
+        { href: "/dashboard/admin/payments", label: "Payments" },
+        { href: "/dashboard/admin/reports", label: "Reports & Analytics" },
+      ])
+      addSection("System & Account", [
+        { href: "/dashboard/admin/settings", label: "System Settings" },
+        { href: "/dashboard/profile", label: "My Profile" },
+      ])
+      break
+  }
+
+  addSection("Support", [{ href: "/help", label: "Help & Support" }])
+  return sections
 }

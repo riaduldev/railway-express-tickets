@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { requireServerSession } from "@/lib/auth-session"
+import { requireRole } from "@/lib/auth-session"
 import { db } from "@/lib/auth"
 import { toUserRecord, type UserRecord } from "@/lib/user-records"
 import { UserRoleManager } from "@/components/user-role-manager"
@@ -16,9 +16,9 @@ async function listUsers(): Promise<UserRecord[]> {
 }
 
 export default async function UserRolePage() {
-  // The page only requires a session for now; the role update
-  // itself is still enforced by the API route (admin only).
-  await requireServerSession()
+  // Role Management is admin-only on the server. Non-admins are
+  // redirected to their own dashboard; the API route re-checks too.
+  await requireRole(["admin"])
 
   const users = await listUsers()
 
