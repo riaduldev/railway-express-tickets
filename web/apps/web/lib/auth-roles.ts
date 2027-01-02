@@ -37,6 +37,11 @@ export function isAdmin(role: UserRole): boolean {
   return role === "admin"
 }
 
+/** Human-readable role label, e.g. "passenger" -> "Passenger". */
+export function roleDisplayName(role: UserRole): string {
+  return role.charAt(0).toUpperCase() + role.slice(1)
+}
+
 export interface DashboardNavLink {
   href: string
   label: string
