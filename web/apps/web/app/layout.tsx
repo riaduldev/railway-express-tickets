@@ -39,7 +39,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <ThemeProvider>
           <ToastProvider>
-            <div className="flex min-h-svh flex-col bg-[#0b0b0b] text-neutral-100">
+            <div className="flex min-h-svh flex-col overflow-x-clip bg-[#0b0b0b] text-neutral-100">
               <DemoDataBanner message={SITE_CONFIG.demoNotice} />
               <SiteHeader
                 brand={SITE_CONFIG.brand}

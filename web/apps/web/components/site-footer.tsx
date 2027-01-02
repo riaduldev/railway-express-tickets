@@ -94,7 +94,7 @@ export function SiteFooter({ config = FOOTER_CONFIG, className }: SiteFooterProp
                       <Icon className="size-6" aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-lg font-bold text-white sm:text-xl">
+                      <span className="block break-words text-lg font-bold text-white sm:text-xl">
                         {contact.value}
                       </span>
                       <span className="mt-1 block text-sm text-slate-500 sm:text-base">

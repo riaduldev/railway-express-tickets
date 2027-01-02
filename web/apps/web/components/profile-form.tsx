@@ -150,7 +150,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
   );
 
   return (
-    <section className="px-4 py-14 sm:px-6 lg:px-8">
+    <section className="px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
       <motion.div
         variants={container}
         initial={reduceMotion ? false : "hidden"}
@@ -166,7 +166,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
         </motion.div>
 
         <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-          <motion.div variants={item} className="rounded-lg border border-white/10 bg-white/[0.03] p-6">
+          <motion.div variants={item} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.03] p-5 sm:p-6">
             <div className="flex items-center gap-4">
               <div className="relative size-20 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
                 {imageUrl ? (
@@ -190,9 +190,9 @@ export function ProfileForm({ user }: ProfileFormProps) {
             <div className="mt-8 space-y-4 border-t border-white/10 pt-6">
               <div>
                 <p className="text-sm font-medium text-neutral-200">Email</p>
-                <p className="mt-1 flex items-center gap-2 text-sm text-neutral-400">
-                  <Mail className="size-4 text-neutral-500" aria-hidden="true" />
-                  {user.email}
+                <p className="mt-1 flex min-w-0 items-center gap-2 break-all text-sm text-neutral-400">
+                  <Mail className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+                  <span>{user.email}</span>
                 </p>
               </div>
               <div>
@@ -205,7 +205,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
             </div>
           </motion.div>
 
-          <motion.div variants={item} className="rounded-lg border border-white/10 bg-white/[0.03] p-6">
+          <motion.div variants={item} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.03] p-5 sm:p-6">
             <h2 className="text-lg font-semibold text-white">Personal information</h2>
             <p className="mt-1 text-sm text-neutral-400">Update your photo and name.</p>
 

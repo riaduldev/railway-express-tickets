@@ -76,14 +76,14 @@ export function JourneySearchForm({
       aria-label="Search trains"
       className="overflow-hidden rounded-sm border border-white/10 bg-white shadow-2xl"
     >
-      <div className="flex flex-col divide-y divide-neutral-200 lg:grid lg:grid-cols-[2.3fr_0.85fr_0.85fr_auto] lg:divide-x lg:divide-y-0">
+      <div className="flex flex-col divide-y divide-neutral-200 lg:grid lg:grid-cols-[minmax(0,2.2fr)_minmax(0,0.95fr)_minmax(0,0.9fr)_auto] lg:divide-x lg:divide-y-0">
         <div className="relative flex flex-col divide-y divide-neutral-200 sm:flex-row sm:divide-x sm:divide-y-0">
           <SearchField
             id="journey-origin"
             label="Origin"
             icon={<TrainFront className="size-4" />}
             hint={values.originDetail}
-            className="flex-1"
+            className="flex-1 sm:pr-7"
           >
             <input
               id="journey-origin"
@@ -111,7 +111,7 @@ export function JourneySearchForm({
             label="Destination"
             icon={<MapPin className="size-4" />}
             hint={values.destinationDetail}
-            className="flex-1"
+            className="flex-1 sm:pl-7"
           >
             <input
               id="journey-destination"
@@ -126,43 +126,45 @@ export function JourneySearchForm({
           </SearchField>
         </div>
 
-        <SearchField
-          id="journey-date"
-          label="Journey Date"
-          icon={<Calendar className="size-4" />}
-          hint={values.dateDetail}
-        >
-          <input
+        <div className="grid grid-cols-1 divide-y divide-neutral-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:contents">
+          <SearchField
             id="journey-date"
-            name="date"
-            type="date"
-            value={values.date}
-            onChange={(event) => update("date", event.target.value)}
-            required
-            className={inputClasses}
-          />
-        </SearchField>
-
-        <SearchField
-          id="journey-passengers"
-          label="Passengers"
-          icon={<Users className="size-4" />}
-          hint={values.passengersDetail}
-        >
-          <select
-            id="journey-passengers"
-            name="passengers"
-            value={values.passengers}
-            onChange={(event) => update("passengers", Number(event.target.value))}
-            className={`${inputClasses} cursor-pointer`}
+            label="Journey Date"
+            icon={<Calendar className="size-4" />}
+            hint={values.dateDetail}
           >
-            {Array.from({ length: maxPassengers }, (_, index) => index + 1).map((count) => (
-              <option key={count} value={count}>
-                {count} {count === 1 ? "Adult" : "Adults"}
-              </option>
-            ))}
-          </select>
-        </SearchField>
+            <input
+              id="journey-date"
+              name="date"
+              type="date"
+              value={values.date}
+              onChange={(event) => update("date", event.target.value)}
+              required
+              className={`${inputClasses} max-w-full`}
+            />
+          </SearchField>
+
+          <SearchField
+            id="journey-passengers"
+            label="Passengers"
+            icon={<Users className="size-4" />}
+            hint={values.passengersDetail}
+          >
+            <select
+              id="journey-passengers"
+              name="passengers"
+              value={values.passengers}
+              onChange={(event) => update("passengers", Number(event.target.value))}
+              className={`${inputClasses} cursor-pointer`}
+            >
+              {Array.from({ length: maxPassengers }, (_, index) => index + 1).map((count) => (
+                <option key={count} value={count}>
+                  {count} {count === 1 ? "Adult" : "Adults"}
+                </option>
+              ))}
+            </select>
+          </SearchField>
+        </div>
 
         <button
           type="submit"

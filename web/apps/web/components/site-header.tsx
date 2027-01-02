@@ -17,7 +17,7 @@ interface SiteHeaderProps {
 
 function actionClasses(variant: "outline" | "primary" | undefined) {
   const base =
-    "inline-flex h-9 items-center justify-center rounded-sm px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
+    "inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 lg:px-4";
   return variant === "primary"
     ? `${base} bg-[#0d6b50] text-white hover:bg-[#0f8061]`
     : `${base} border border-white/25 text-white hover:bg-white/10`;
@@ -108,7 +108,7 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
               key={link.href}
               href={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
-              className={`relative flex items-center border-l border-white/10 px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-400 ${
+              className={`relative flex items-center whitespace-nowrap border-l border-white/10 px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-400 lg:px-5 xl:px-6 ${
                 isActive(link.href) ? "bg-white/[0.04] text-white" : "text-neutral-300 hover:bg-white/[0.03] hover:text-white"
               }`}
             >
@@ -139,7 +139,7 @@ export function SiteHeader({ brand, links, actions }: SiteHeaderProps) {
                     <User className="size-4" aria-hidden="true" />
                   </span>
                 )}
-                <span className="max-w-[10rem] truncate">{user.name || "Account"}</span>
+                <span className="max-w-[7rem] truncate lg:max-w-[10rem]">{user.name || "Account"}</span>
               </button>
 
               {profileOpen ? (

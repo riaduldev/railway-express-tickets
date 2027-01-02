@@ -9,7 +9,7 @@ interface DashboardShellProps {
 
 export function DashboardShell({ title, description, roleLabel, children }: DashboardShellProps) {
   return (
-    <section className="px-4 py-14 sm:px-6 lg:px-8">
+    <section className="px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
       <div className="mx-auto max-w-5xl">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400">
           {roleLabel} dashboard

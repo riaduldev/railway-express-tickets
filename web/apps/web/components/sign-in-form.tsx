@@ -192,7 +192,7 @@ export function SignInForm() {
               error={errors.password}
             />
           </motion.div>
-          <motion.div variants={itemVariants} className="flex items-center justify-between">
+          <motion.div variants={itemVariants} className="flex flex-wrap items-center justify-between gap-3">
             <RememberMe checked={rememberMe} onChange={setRememberMe} />
             <Link
               href="/forgot-password"

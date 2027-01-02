@@ -66,7 +66,8 @@ export function UserRoleManager({ users }: UserRoleManagerProps) {
     "w-full rounded-md border border-white/10 bg-[#141418] px-3 py-3 text-sm text-white transition-colors outline-none focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/40 disabled:cursor-not-allowed disabled:opacity-60"
 
   return (
-    <div className="space-y-8">
+    <section className="px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+      <div className="mx-auto max-w-5xl space-y-8">
       {/* Page Header */}
       <div>
         <p className="text-[11px] font-semibold tracking-[0.18em] text-emerald-400 uppercase">
@@ -100,8 +101,8 @@ export function UserRoleManager({ users }: UserRoleManagerProps) {
             No users found.
           </p>
         ) : (
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="-mx-1 mt-5 overflow-x-auto px-1">
+            <table className="w-full min-w-[460px] text-sm">
               <caption className="sr-only">Registered users</caption>
 
               <thead>
@@ -250,6 +251,7 @@ export function UserRoleManager({ users }: UserRoleManagerProps) {
           </Button>
         </div>
       </form>
-    </div>
+      </div>
+    </section>
   )
 }
