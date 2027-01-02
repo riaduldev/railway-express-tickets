@@ -1,9 +1,18 @@
 ﻿import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { loadEnvConfig } from "@next/env";
+import { resolve } from "node:path";
 import { sendPasswordResetEmail } from "@/lib/email";
 
-const client = new MongoClient(process.env.DATABASE_URL as string);
+loadEnvConfig(resolve(process.cwd(), "../../.."));
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is not set. Configure it in the repository .env file.");
+}
+
+const client = new MongoClient(databaseUrl);
 export const db = client.db("railwayDB");
 
 export const auth = betterAuth({

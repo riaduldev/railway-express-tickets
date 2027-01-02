@@ -118,6 +118,12 @@ export function SignInForm() {
           setNotice(m);
           toast.error(m);
         }
+        return;
+      }
+
+      const redirectUrl = (result?.data as { url?: string } | undefined)?.url;
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
       }
     } catch {
       const m = "Google sign-in is not available right now. Please try again later.";
